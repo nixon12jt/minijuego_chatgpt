@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Minijuego - Esquiva los bloques</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: #111;
+      color: white;
+      font-family: Arial, sans-serif;
+      text-align: center;
+    }
+    canvas {
+      display: block;
+      margin: 0 auto;
+      background: #222;
+    }
+    #score {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      font-size: 20px;
+    }
+  </style>
+</head>
+<body>
+
+<div id="score">Puntos: 0</div>
+<canvas id="gameCanvas" width="400" height="600"></canvas>
+
+<script>
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+
+let player = {
+  x: 180,
+  y: 550,
+  width: 40,
+  height: 40,
+  color: "lime"
+};
+
+let obstacles = [];
+let score = 0;
+let gameOver = false;
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "ArrowLeft" && player.x > 0) {
+    player.x -= 30;
+  }
+  if (e.key === "ArrowRight" && player.x < canvas.width - player.width) {
+    player.x += 30;
+  }
+});
+
+function spawnObstacle() {
+  let size = 40;
+  let x = Math.random() * (canvas.width - size);
+  obstacles.push({ x: x, y: -size, width: size, height: size, color: "red" });
+}
+
+function update() {
+  if (gameOver) return;
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // Dibujar jugador
+  ctx.fillStyle = player.color;
+  ctx.fillRect(player.x, player.y, player.width, player.height);
+
+  // Obstáculos
+  for (let i = 0; i < obstacles.length; i++) {
+    let obs = obstacles[i];
+    obs.y += 5;
+
+    ctx.fillStyle = obs.color;
+    ctx.fillRect(obs.x, obs.y, obs.width, obs.height);
+
+    // Colisión
+    if (
+      player.x < obs.x + obs.width &&
+      player.x + player.width > obs.x &&
+      player.y < obs.y + obs.height &&
+      player.y + player.height > obs.y
+    ) {
+      gameOver = true;
+      alert("💀 Game Over! Puntos: " + score);
+      location.reload();
+    }
+
+    // Sumar puntos
+    if (obs.y > canvas.height) {
+      obstacles.splice(i, 1);
+      score++;
+      document.getElementById("score").innerText = "Puntos: " + score;
+    }
+  }
+
+  requestAnimationFrame(update);
+}
+
+// Generar obstáculos cada cierto tiempo
+setInterval(spawnObstacle, 1000);
+
+// Iniciar juego
+update();
+</script>
+
+</body>
+</html>
